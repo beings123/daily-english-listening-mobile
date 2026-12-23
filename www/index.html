@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>每日英语听力</title>
+<style>
+  :root{
+    --bg:#08080a;
+    --card:#151517;
+    --card-2:#1c1c20;
+    --line:#232327;
+    --txt:#e9e9ec;
+    --sub:#8e8e98;
+    --dim:#5c5c66;
+    --orange:#ff8a3d;
+    --blue:#5a70ff;
+    --blue-2:#8b9bff;
+    --gold:#e0bd82;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+    background:radial-gradient(120% 70% at 50% 0%,#1a1a22 0%,#0b0b0f 52%,#060608 100%);
+    color:var(--txt);display:flex;align-items:center;justify-content:center;min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .stage{display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px 0}
+  .stage-tip{font-size:12px;color:#63636f}
+  .phone{
+    position:relative;width:393px;height:852px;background:var(--bg);border-radius:42px;overflow:hidden;
+    display:flex;flex-direction:column;
+    box-shadow:0 0 0 9px #151519,0 0 0 10px #2a2a31,0 40px 90px rgba(0,0,0,.78);
+  }
+
+  /* ===== 状态栏 ===== */
+  .statusbar{
+    flex:0 0 50px;display:flex;align-items:center;justify-content:space-between;
+    padding:6px 22px 0;font-size:15px;font-weight:600;letter-spacing:.2px;z-index:7;
+  }
+  .sb-right{display:flex;align-items:center;gap:5px}
+  .sb-right svg{display:block}
+  .sb-5g{font-size:11px;font-weight:600;color:#e9e9ec;letter-spacing:.2px}
+
+  /* ===== 屏幕 ===== */
+  .viewport{position:relative;flex:1;overflow:hidden}
+  .screen{
+    position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;
+    opacity:0;pointer-events:none;transform:translateX(20px);
+    transition:opacity .24s ease,transform .24s ease;scrollbar-width:none;
+  }
+  .screen::-webkit-scrollbar{display:none}
+  .screen.active{opacity:1;pointer-events:auto;transform:none}
+
+  /* ===== 账号页 ===== */
+  #screen-profile{padding:2px 16px 80px}
+  .p-head{display:flex;align-items:center;gap:14px;padding:2px 0 14px}
+  .avatar{
+    width:74px;height:74px;border-radius:50%;overflow:hidden;flex:0 0 74px;background:#fff;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover;transform:scale(1.02)}
+  .avatar.sm{width:38px;height:38px;flex:0 0 38px}
+  .p-name{font-size:25px;font-weight:600;letter-spacing:.5px;line-height:1.15}
+  .p-pills{display:flex;align-items:center;gap:7px;margin-top:9px}
+  .pill-vip{
+    height:22px;padding:0 11px;border-radius:11px;display:inline-flex;align-items:center;
+    background:#3a3a41;color:#f0f0f3;font-size:12px;font-weight:600;letter-spacing:.6px;
+  }
+  .pill-rank{
+    height:22px;padding:0 10px;border-radius:11px;display:inline-flex;align-items:center;gap:4px;
+    background:linear-gradient(100deg,#ff9c62,#f2762c);color:#fff;font-size:11px;font-weight:600;
+  }
+  .pill-rank svg{width:12px;height:12px}
+  .p-arrow{margin-left:auto;color:#4a4a55;display:flex}
+
+  /* 三张统计卡 */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .mini{background:var(--card);border-radius:12px;padding:12px 11px 11px;min-height:94px;
+    display:flex;flex-direction:column;justify-content:space-between}
+  .m-t{font-size:12.5px;color:#d6d6dc;display:flex;align-items:center;gap:1px;white-space:nowrap}
+  .m-t svg{width:11px;height:11px;color:#7b7b86;margin-top:1px}
+  .m-v{font-size:21px;font-weight:700;color:var(--orange);line-height:1;letter-spacing:-.2px}
+  .m-v .slash{font-size:16px}
+  .m-v small{font-size:11px;font-weight:400;color:#a6a6b0;margin-left:3px}
+  .m-line{font-size:15px;font-weight:700;line-height:1.2}
+  .c-blue{color:#6f83ff}
+  .c-gold{color:#e6c07e}
+  .m-bar{height:3px;border-radius:2px;background:#26262c;overflow:hidden;margin-top:10px}
+  .m-bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#ffb079,#ff8033)}
+  .m-sub{font-size:10px;color:#7c7c88;margin-top:7px}
+
+  /* 金色横幅 */
+  .vip-bar{
+    margin-top:11px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 15px;background:linear-gradient(100deg,#c9a465,#eedcb2 42%,#c9a465);color:#40300f;
+  }
+  .vip-bar .l{display:flex;align-items:center;gap:7px;font-size:14.5px;font-weight:600}
+  .vip-bar .r{font-size:12.5px;font-weight:500;display:flex;align-items:center;gap:2px;color:#4b3a14}
+  .vip-bar svg{width:17px;height:17px}
+
+  /* 四个快捷入口 */
+  .quick{display:grid;grid-template-columns:repeat(4,1fr);padding:18px 0 14px;gap:4px}
+  .quick a{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;color:#e4e4ea;text-decoration:none}
+  .quick svg{width:27px;height:27px;color:#dfe4ff}
+
+  /* 列表 */
+  .rows{display:flex;flex-direction:column}
+  .row{display:flex;align-items:center;gap:11px;padding:12.5px 1px;font-size:15.5px;color:#e6e6ea}
+  .row .ri{flex:0 0 21px;display:flex;color:#cfcfd8}
+  .row .ri svg{width:21px;height:21px}
+  .row .dot{width:6px;height:6px;border-radius:50%;background:#ff5b45;margin-left:-2px}
+  .row .chev{margin-left:auto;color:#3d3d47;display:flex}
+  .row .chev svg{width:13px;height:13px}
+  .rows.gap{margin-top:6px;padding-top:6px;border-top:1px solid #1b1b1f}
+  .logout{text-align:center;color:#ff6a45;font-size:15px;padding:10px 0 4px}
+
+  /* ===== Tab 栏 ===== */
+  .tabbar{
+    flex:0 0 60px;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;
+    background:#08080a;border-top:1px solid #17171b;z-index:6;
+    transition:transform .26s ease,opacity .26s ease;
+  }
+  .tabbar.hide{transform:translateY(110%);opacity:0}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:#5a5a66}
+  .tab svg{width:23px;height:23px}
+  .tab.on{color:#6f83ff}
+
+  /* ===== 统计页 ===== */
+  #screen-stats{padding:0 12px 24px}
+  .s-head{
+    position:sticky;top:0;z-index:5;display:flex;align-items:center;height:50px;
+    margin:0 -12px;padding:0 12px;
+    background:linear-gradient(180deg,#0a0a0c 72%,rgba(10,10,12,0));
+  }
+  .s-head .back{display:flex;align-items:center;justify-content:center;width:26px;height:34px;color:#dcdce2;background:none;border:0;padding:0}
+  .s-head .title{font-size:15px;font-weight:600;margin-left:6px;letter-spacing:.2px}
+  .s-head .x{margin-left:auto;color:#8b8b95;display:flex}
+
+  .userline{display:flex;align-items:center;gap:9px;padding:2px 2px 13px}
+  .userline .nm{font-size:14px;font-weight:600}
+  .userline .tag{display:inline-block;margin-top:5px;font-size:10px;color:#a5a5ae;
+    border:1px solid #35353c;border-radius:8px;padding:1px 7px;line-height:1.4}
+
+  .card{background:var(--card);border-radius:12px;padding:14px 13px;margin-bottom:12px}
+  .c-h{display:flex;align-items:flex-start;gap:6px;font-size:14px;font-weight:600;margin-bottom:9px}
+  .c-h .ic{display:flex;color:#7f92ff;margin-top:1px}
+  .c-h .ic svg{width:16px;height:16px}
+  .c-h .links{margin-left:auto;display:flex;gap:13px;font-size:11px;color:#8f97bb;font-weight:400}
+  .c-h .links span{display:flex;align-items:center;gap:3px}
+  .c-h .links svg{width:12px;height:12px;color:#8f97bb}
+  .sub{font-size:10px;color:#6b6b76;margin:-3px 0 11px}
+
+  .chips{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .chip{font-size:11.5px;color:#a0a0aa;padding:5px 12px;border-radius:7px;background:#1f1f24;
+    border:1px solid transparent;transition:.15s}
+  .chip.on{color:#cdd6ff;background:#2a3568;border-color:#3f4d9c}
+  .range{font-size:10.5px;color:#75757f;margin-left:auto;letter-spacing:.1px}
+
+  .chart{position:relative;margin-top:6px}
+  .chart svg{display:block;width:100%;height:auto}
+  .bar{cursor:pointer}
+  .tip{
+    position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:3;
+    background:#3b3b43;border-radius:5px;padding:6px 9px;line-height:1.45;
+    box-shadow:0 8px 20px rgba(0,0,0,.55);opacity:0;transition:opacity .18s;white-space:nowrap;
+  }
+  .tip.show{opacity:1}
+  .tip b{display:block;font-size:10px;color:#c5c5cd;font-weight:400}
+  .tip i{display:block;font-size:10px;color:#9c9ca6;font-style:normal}
+  .tip em{display:block;font-size:11.5px;color:#fff;font-weight:600;font-style:normal}
+  .c-foot{font-size:11px;color:#9a9aa4;line-height:1.85;margin-top:8px}
+  .c-foot .vip{color:#ff8c46}
+
+  .words{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:4px 0 2px}
+  .words .w{font-size:18px;font-weight:700}
+  .words .k{font-size:10.5px;color:#8b8b95;margin-top:8px}
+
+  .att-line{font-size:11.5px;color:#9d9da7;margin:1px 0 12px}
+  .att-line b{color:#e8e8ee;font-size:12px;font-weight:600;margin:0 2px}
+  .m-nav{display:flex;align-items:center;justify-content:center;gap:20px;margin-bottom:11px}
+  .m-nav b{font-size:13.5px;font-weight:600;letter-spacing:.3px}
+  .m-nav span{color:#77777f;font-size:16px;padding:0 8px;line-height:1}
+  .wk{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:10.5px;color:#78788a;margin-bottom:8px}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:7px;justify-items:center}
+  .cal i{
+    width:100%;max-width:38px;aspect-ratio:1/1;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-style:normal;color:#6a6a74;border:1px solid #2a2a30;
+  }
+  .cal i.prev{border:0;color:#4c4c55}
+  .cal i.done{
+    border:0;color:#f2f4ff;background:linear-gradient(160deg,#5c6cf5,#3f4ed6);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)
+  }
+  .cal i.today{
+    border:0;color:#fff;font-weight:700;background:linear-gradient(160deg,#ffa465,#ff7f38);
+    box-shadow:0 0 0 2px rgba(255,138,61,.22)
+  }
+  .cal i.future{border:1px solid #22222a;color:#3f3f48}
+  .cal-note{font-size:10px;color:#6b6b76;margin-top:12px;line-height:1.6}
+
+  .heat-months{display:flex;font-size:10px;color:#78788a;padding:0 0 6px}
+  .heat-months span{flex:1}
+  .heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px}
+  .heat i{aspect-ratio:1/1;border-radius:2px;display:block}
+  .heat-legend{display:flex;align-items:center;justify-content:flex-end;gap:5px;font-size:10px;color:#78788a;margin-top:9px}
+  .heat-legend i{width:11px;height:11px;border-radius:2px;display:block}
+
+  .banner{
+    display:flex;align-items:center;gap:6px;font-size:11.5px;color:#a5b1ff;
+    background:#1a2145;border-radius:9px;padding:11px 12px;margin-bottom:11px
+  }
+  .banner b{color:#fff;font-weight:600}
+  .cats{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .cat{border-radius:10px;padding:11px;min-height:76px}
+  .cat .ci{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;margin-bottom:7px}
+  .cat .ci svg{width:13px;height:13px;color:#fff}
+  .cat .cn{font-size:12px;font-weight:600;color:#fff;margin-bottom:4px}
+  .cat .cd{font-size:10px;color:rgba(255,255,255,.75);line-height:1.5}
+  .cat.b1{background:linear-gradient(150deg,#4d5ef2,#3644cf)}
+  .cat.b2{background:linear-gradient(150deg,#2f9a6c,#1e7350)}
+  .cat.b3{background:linear-gradient(150deg,#c9772c,#9c571d)}
+  .cat.b4{background:linear-gradient(150deg,#a94a52,#7d343a)}
+  .fine{font-size:10px;color:#5e5e69;margin-top:10px}
+
+  .toast{
+    position:absolute;left:50%;bottom:92px;transform:translate(-50%,14px);
+    background:rgba(40,40,47,.97);border:1px solid #38383f;color:#e8e8ee;font-size:12px;
+    padding:9px 14px;border-radius:9px;z-index:20;opacity:0;pointer-events:none;transition:.24s;white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:520px){
+    .stage{padding:0;gap:0}
+    .stage-tip{display:none}
+    .phone{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
+  }
+
+  /* 原生壳（Capacitor）适配 */
+  body.native .statusbar{display:none}
+  body.native .stage{padding:0}
+  body.native .phone{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
+  body.native #screen-profile{padding-top:calc(env(safe-area-inset-top, 0px) + 8px)}
+  body.native .s-head{height:calc(50px + env(safe-area-inset-top, 0px));padding-top:env(safe-area-inset-top, 0px)}
+  body.native .s-head{top:0}
+  body.native .screen{padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px))}
+  body.native .tabbar{flex:0 0 auto;height:calc(60px + env(safe-area-inset-bottom, 0px));
+    padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 2px)}
+  body.native .toast{bottom:calc(92px + env(safe-area-inset-bottom, 0px))}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone" id="phone">
+
+    <div class="statusbar">
+      <span>10:01</span>
+      <span class="sb-right">
+        <svg width="17" height="11" viewBox="0 0 17 11" fill="#e9e9ec"><rect x="0" y="7.5" width="3" height="3.5" rx="1"/><rect x="4.6" y="5.2" width="3" height="5.8" rx="1"/><rect x="9.2" y="2.7" width="3" height="8.3" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg>
+        <span class="sb-5g">5G</span>
+        <svg width="16" height="11" viewBox="0 0 16 11" fill="#e9e9ec"><path d="M8 10.6 1.1 3.9A9.7 9.7 0 0 1 14.9 3.9z"/></svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="none" stroke="#e9e9ec" stroke-width="1"><rect x=".5" y=".5" width="21" height="11" rx="3.2"/><rect x="2" y="2" width="16" height="8" rx="1.8" fill="#e9e9ec" stroke="none"/><path d="M23.4 4v4" stroke-linecap="round" stroke-width="1.8"/></svg>
+      </span>
+    </div>
+
+    <div class="viewport">
+      <!-- ================= 账号页 ================= -->
+      <section class="screen active" id="screen-profile">
+        <div class="p-head">
+          <div class="avatar"><img src="assets/avatar.jpg" alt="avatar"></div>
+          <div>
+            <div class="p-name">尚在转录</div>
+            <div class="p-pills">
+              <span class="pill-vip">VIP</span>
+              <span class="pill-rank"><span data-ic="trophy" data-size="12"></span>排行榜</span>
+            </div>
+          </div>
+          <span class="p-arrow" data-ic="chev" data-size="16"></span>
+        </div>
+
+        <div class="cards">
+          <div class="mini" data-tap="目标">
+            <div class="m-t">今日学习目标 <span data-ic="chev" data-size="11"></span></div>
+            <div class="m-v">15<span class="slash">/15</span><small>分钟</small></div>
+            <div class="m-bar"><i></i></div>
+          </div>
+          <div class="mini" id="goStats">
+            <div class="m-t">听力统计 <span data-ic="chev" data-size="11"></span></div>
+            <div class="m-line c-blue">已学习114天</div>
+          </div>
+          <div class="mini" data-tap="成就">
+            <div class="m-t">我的成就 <span data-ic="chev" data-size="11"></span></div>
+            <div class="m-line c-gold">575积分</div>
+          </div>
+        </div>
+
+        <div class="vip-bar">
+          <span class="l"><span data-ic="diamond" data-size="17"></span>开通VIP会员</span>
+          <span class="r">领取书券 <span data-ic="chev" data-size="12"></span></span>
+        </div>
+
+        <div class="quick">
+          <a><span data-ic="i-word" data-size="27"></span>生词本</a>
+          <a><span data-ic="i-note" data-size="27"></span>例句笔记</a>
+          <a><span data-ic="i-ticket" data-size="27"></span>我的优惠券</a>
+          <a><span data-ic="i-test" data-size="27"></span>词汇量测试</a>
+        </div>
+
+        <div class="rows">
+          <div class="row" data-tap="限时活动"><span class="ri" style="color:#ff8a6b" data-ic="i-gift"></span>限时活动<span class="dot"></span><span class="chev" data-ic="chev"></span></div>
+          <div class="row" data-tap="使用指南"><span class="ri" style="color:#5fd08a" data-ic="i-plane"></span>使用指南<span class="dot"></span><span class="chev" data-ic="chev"></span></div>
+          <div class="row" data-tap="口语陪练"><span class="ri" style="color:#7f9bff" data-ic="i-chat"></span>VIP专享1V1口语陪练<span class="dot"></span><span class="chev" data-ic="chev"></span></div>
+        </div>
+        <div class="rows gap">
+          <div class="row" data-tap="软件设置"><span class="ri" data-ic="i-set"></span>软件设置<span class="chev" data-ic="chev"></span></div>
+          <div class="row" data-tap="主题模式"><span class="ri" data-ic="i-moon"></span>主题模式<span class="chev" data-ic="chev"></span></div>
+          <div class="row" data-tap="听力闹钟"><span class="ri" data-ic="i-clock"></span>听力闹钟<span class="chev" data-ic="chev"></span></div>
+          <div class="row" data-tap="帮助与反馈"><span class="ri" data-ic="i-help"></span>帮助与反馈<span class="chev" data-ic="chev"></span></div>
+        </div>
+
+        <div class="logout">退出软件</div>
+      </section>
+
+      <!-- ================= 听力统计页 ================= -->
+      <section class="screen" id="screen-stats">
+        <div class="s-head">
+          <button class="back" id="backBtn"><span data-ic="i-back" data-size="20"></span></button>
+          <span class="title">尚在转录的听力统计</span>
+          <span class="x"><span data-ic="i-x" data-size="19"></span></span>
+        </div>
+
+        <div class="userline">
+          <div class="avatar sm"><img src="assets/avatar.jpg" alt="avatar"></div>
+          <div>
+            <div class="nm">尚在转录</div>
+            <span class="tag">普通用户</span>
+          </div>
+        </div>
+
+        <!-- 听力时长 -->
+        <div class="card">
+          <div class="c-h">
+            <span class="ic" data-ic="i-bars"></span>听力时长统计
+            <span class="links">
+              <span><span data-ic="i-bars" data-size="12"></span>柱状图</span>
+              <span><span data-ic="trophy" data-size="12"></span>排行榜</span>
+            </span>
+          </div>
+          <div class="sub">每天打卡截止时间为次日凌晨3点</div>
+          <div class="chips">
+            <span class="chip" data-days="7">近7天</span>
+            <span class="chip on" data-days="30">近30天</span>
+            <span class="range" id="range">2026-11-24 至 2026-12-23</span>
+          </div>
+          <div class="chart" id="chartListen"></div>
+          <div class="c-foot" id="footListen"></div>
+        </div>
+
+        <!-- 词汇 -->
+        <div class="card">
+          <div class="c-h"><span class="ic" data-ic="i-word"></span>近7天词汇统计</div>
+          <div class="words">
+            <div><div class="w">46</div><div class="k">查询单词</div></div>
+            <div><div class="w">312</div><div class="k">接触词汇</div></div>
+            <div><div class="w">8</div><div class="k">收藏文章</div></div>
+            <div><div class="w">26</div><div class="k">加入生词本</div></div>
+          </div>
+        </div>
+
+        <!-- 打卡 -->
+        <div class="card">
+          <div class="c-h"><span class="ic" data-ic="i-clock"></span>打卡统计</div>
+          <div class="att-line">连续打卡<b id="c1">114</b>天，累计打卡<b id="c2">114</b>天，全勤率<b>100%</b></div>
+          <div class="m-nav"><span id="prevM">‹</span><b id="monthLabel">2026年12月</b><span id="nextM">›</span></div>
+          <div class="wk"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+          <div class="cal" id="cal"></div>
+          <div class="cal-note">小提示：点击日期可以查看明细或补签哦～</div>
+        </div>
+
+        <!-- 日刷 -->
+        <div class="card">
+          <div class="c-h"><span class="ic" data-ic="i-note"></span>日刷统计</div>
+          <div class="heat-months"><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+          <div class="heat" id="heat"></div>
+          <div class="heat-legend">Less
+            <i style="background:#1b1b21"></i><i style="background:#2a3175"></i><i style="background:#3f4bcc"></i><i style="background:#6a79ff"></i>
+          More</div>
+        </div>
+
+        <!-- 近7天收听 -->
+        <div class="card">
+          <div class="c-h"><span class="ic" data-ic="i-bars"></span>近7天收听统计</div>
+          <div class="banner">你收听了 <b>32</b> 篇文章，超越 <b>99.9%</b> 的用户</div>
+          <div class="cats">
+            <div class="cat b1"><div class="ci"><span data-ic="i-doc" data-size="13"></span></div><div class="cn">最新资源</div><div class="cd">收听84分钟，占总收听时长的45%</div></div>
+            <div class="cat b2"><div class="ci"><span data-ic="i-clock" data-size="13"></span></div><div class="cn">历史推荐</div><div class="cd">收听52分钟，占总收听时长的28%</div></div>
+            <div class="cat b3"><div class="ci"><span data-ic="i-chat" data-size="13"></span></div><div class="cn">公开课</div><div class="cd">收听31分钟，占总收听时长的17%</div></div>
+            <div class="cat b4"><div class="ci"><span data-ic="i-ticket" data-size="13"></span></div><div class="cn">四六级专题</div><div class="cd">收听20分钟，占总收听时长的10%</div></div>
+          </div>
+          <div class="fine">* 其他类型累计0.0分钟，占总时长的0.0%</div>
+        </div>
+
+        <!-- 跟读配音 -->
+        <div class="card">
+          <div class="c-h">
+            <span class="ic" data-ic="i-plane"></span>跟读配音统计
+            <span class="links">
+              <span><span data-ic="i-bars" data-size="12"></span>柱状图</span>
+              <span><span data-ic="trophy" data-size="12"></span>排行榜</span>
+            </span>
+          </div>
+          <div class="sub">近7天共完成 22 个配音作品</div>
+          <div class="chart" id="chartDub"></div>
+          <div class="c-foot">本月累计配音 <span style="color:#ff8c46">69</span> 个作品，连续 23 天有产出</div>
+        </div>
+
+        <!-- 底部被裁切的下一张卡（还原截图） -->
+        <div class="card">
+          <div class="c-h"><span class="ic" data-ic="i-word"></span>听力等级统计</div>
+          <div class="sub">当前等级 Lv.6 熟练听众</div>
+        </div>
+      </section>
+    </div>
+
+    <nav class="tabbar" id="tabbar">
+      <div class="tab"><span data-ic="t-home"></span>首页</div>
+      <div class="tab"><span data-ic="t-listen"></span>我听</div>
+      <div class="tab"><span data-ic="t-study"></span>我学</div>
+      <div class="tab on"><span data-ic="t-user"></span>账号</div>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+  </div>
+  <div class="stage-tip">移动端演示 · 点击「听力统计」卡片进入打卡数据页</div>
+</div>
+
+<script>
+/* ================= 图标 ================= */
+const ICONS = {
+  chev:'<path d="M9 5l7 7-7 7"/>',
+  'i-back':'<path d="M15 4.5 8.2 12 15 19.5"/>',
+  'i-x':'<path d="M6 6l12 12M18 6 6 18"/>',
+  trophy:'<path d="M4.4 17.2h15.2l-1.5-9.4-3.9 3.4L12 4.6l-2.2 6.6L5.9 7.8z"/>',
+  'i-bars':'<path d="M4 20V10M10 20V4M16 20v-6M22 20H2"/>',
+  diamond:'<path d="M12 3.2 17 9l-5 11.8L7 9z"/>',
+  'i-word':'<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="3"/><path d="M8.4 16.4 12 7.8l3.6 8.6M9.6 13.6h4.8"/>',
+  'i-note':'<rect x="3.4" y="3.2" width="17.2" height="17.6" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/>',
+  'i-ticket':'<rect x="3" y="7.4" width="18" height="9.2" rx="2.4"/><path d="M9.8 7.4v9.2" stroke-dasharray="2.2 2.6"/>',
+  'i-test':'<rect x="4.6" y="2.8" width="11" height="18.4" rx="2.4"/><path d="M8 8h4.4M8 11.6h3"/><circle cx="16.6" cy="16.2" r="3.2"/><path d="M18.9 18.6 21.4 21"/>',
+  'i-gift':'<rect x="3" y="8.4" width="18" height="11.6" rx="2"/><path d="M3 12.8h18M12 8.4V20"/><path d="M12 8.4C9 8.4 7 7.6 7 6.2S10 3.6 12 8.4M12 8.4c3 0 5-.8 5-2.2S14 3.6 12 8.4"/>',
+  'i-plane':'<path d="M21.6 2.4 2.8 9.6l7.2 3.2 3.2 7.2z"/><path d="M21.6 2.4 10 12.8"/>',
+  'i-chat':'<path d="M21 11.8a8.4 8.4 0 0 1-12.1 7.5L4 21l1.4-4.3A8.4 8.4 0 1 1 21 11.8z"/>',
+  'i-set':'<circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="3"/>',
+  'i-moon':'<path d="M20.2 14.4A8.6 8.6 0 1 1 9.6 3.8a7 7 0 0 0 10.6 10.6z"/>',
+  'i-clock':'<circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3 2"/>',
+  'i-help':'<path d="M4 4.6h16v11.2H9.6L4 20.2z"/>',
+  'i-doc':'<rect x="5" y="3" width="11.6" height="18" rx="2.4"/><path d="M8.4 8h4.8M8.4 11.4h3.2"/>',
+  't-home':'<circle cx="12" cy="12" r="8.6"/><path d="M10 8.6l5.4 3.4L10 15.4z"/>',
+  't-listen':'<path d="M4 13.4v-1.8a8 8 0 0 1 16 0v1.8"/><rect x="2.2" y="12.8" width="4.4" height="6.8" rx="2.2"/><rect x="17.4" y="12.8" width="4.4" height="6.8" rx="2.2"/>',
+  't-study':'<path d="M4 5.4h5a3 3 0 0 1 3 3V20a2.6 2.6 0 0 0-2.6-2.6H4z"/><path d="M20 5.4h-5a3 3 0 0 0-3 3V20a2.6 2.6 0 0 1 2.6-2.6H20z"/>',
+  't-user':'<circle cx="12" cy="9" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>'
+};
+function hydrate(root){
+  (root||document).querySelectorAll('[data-ic]').forEach(el=>{
+    const n = el.dataset.ic, size = el.dataset.size || 20;
+    el.innerHTML = '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" '+
+      'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[n]||'')+'</svg>';
+    if(!el.style.display) el.style.display = 'inline-flex';
+  });
+}
+
+/* ================= 数据（全勤版） ================= */
+const TODAY = {y:2026, m:12, d:23};
+const NOV = [22,24,18,28,22,24];                                             // 11/24 - 11/29
+const DEC = [24,28,21,33,26,30,25,22,32,27,23,29,31,24,27,30,22,28,33,24,26,29,25]; // 12/1 - 12/23
+const DUB = [2,3,1,4,3,2,3,4,2,5,3,2,4,3,2,4,3,5,2,3,4,2,3];
+// 9/1 起每天全勤
+const START = {y:2026, m:9, d:1};
+const CHECKS = (()=>{
+  const set = new Set();
+  for(let d=new Date(2026,8,1); d<=new Date(2026,11,23); d.setDate(d.getDate()+1)){
+    set.add(d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate());
+  }
+  return set;
+})();
+const TOTAL_DAYS = CHECKS.size;   // 9/1 - 12/23
+
+
+const hm = m => Math.floor(m/60)+'小时'+(m%60)+'分钟';
+function series(days){
+  if(days === 7){
+    return DEC.slice(-7).map((v,i)=>({v, m:12, d:17+i, label:'12/'+(17+i), full:'12月'+(17+i)+'日'}));
+  }
+  const a = NOV.map((v,i)=>({v, m:11, d:24+i, label:'11/'+(24+i), full:'11月'+(24+i)+'日'}));
+  const b = DEC.map((v,i)=>({v, m:12, d:1+i, label:'12/'+(1+i), full:'12月'+(1+i)+'日'}));
+  return a.concat(b);
+}
+
+/* ================= 柱状图（含竖线标记 + 气泡） ================= */
+function barChart(host, data, opt){
+  const o = Object.assign({maxY:50, grid:10, h:300, unit:'分钟', label:'收听时长', mark:'last'}, opt||{});
+  const W = 356, H = o.h, PL = 30, PR = 10, PT = 22, PB = 34;
+  const pw = W-PL-PR, ph = H-PT-PB, n = data.length;
+  const step = pw/n, bw = Math.max(3, Math.min(step*0.36, 6));
+  const y = v => PT + ph - (v/o.maxY)*ph;
+  const mi = o.mark === 'last' ? n-1 : Math.max(0, data.findIndex(d=>d.m===o.mark.m && d.d===o.mark.d));
+
+  let s = '<svg viewBox="0 0 '+W+' '+H+'">';
+  s += '<defs><linearGradient id="bg'+o.h+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ea2ff"/><stop offset="1" stop-color="#4d63f7"/></linearGradient></defs>';
+  for(let v=0; v<=o.maxY; v+=o.grid){
+    const yy = y(v);
+    s += '<line x1="'+PL+'" y1="'+yy+'" x2="'+(W-PR)+'" y2="'+yy+'" stroke="#26262c" stroke-width="1"'+(v?' stroke-dasharray="3 4"':'')+'/>';
+    s += '<text x="'+(PL-7)+'" y="'+(yy+3.2)+'" fill="#6c6c76" font-size="9.5" text-anchor="end">'+v+'</text>';
+  }
+  data.forEach((d,i)=>{
+    const cx = PL + step*i + step/2;
+    const h = Math.max(2, (d.v/o.maxY)*ph);
+    s += '<rect class="bar" data-i="'+i+'" x="'+(cx-bw/2)+'" y="'+(PT+ph-h)+'" width="'+bw+'" height="'+h+'" rx="1.6" fill="url(#bg'+o.h+')" opacity="'+(i===mi?'1':'.92')+'"/>';
+  });
+  // 选中日的竖线 + 底部圆点
+  const mcx = PL + step*mi + step/2;
+  s += '<line x1="'+mcx+'" y1="'+(PT-8)+'" x2="'+mcx+'" y2="'+(PT+ph)+'" stroke="#8c8c98" stroke-width="1" stroke-dasharray="4 4" opacity=".9"/>';
+  s += '<circle cx="'+mcx+'" cy="'+(PT+ph+6)+'" r="3.2" fill="#dfe3ff"/>';
+  // x 轴标签（旋转，贴近截图）
+  const every = Math.max(1, Math.round(n/6));
+  const idxs = [];
+  for(let i=0;i<n;i+=every) idxs.push(i);
+  if(n-1 - idxs[idxs.length-1] >= 3) idxs.push(n-1); else idxs[idxs.length-1] = n-1;
+  idxs.forEach(i=>{
+    const cx = PL + step*i + step/2;
+    s += '<text x="'+cx+'" y="'+(H-12)+'" fill="#6c6c76" font-size="9.5" text-anchor="end" transform="rotate(-38 '+cx+' '+(H-12)+')">'+data[i].label+'</text>';
+  });
+  s += '</svg>';
+
+  host.innerHTML = s + '<div class="tip"></div>';
+  const tip = host.querySelector('.tip');
+  function showTip(i){
+    const d = data[i];
+    const cx = PL + step*i + step/2;
+    const top = PT + ph - Math.max(2, (d.v/o.maxY)*ph);
+    tip.innerHTML = d.full + '<i>' + o.label + '</i><em>' + d.v + ' ' + o.unit + '</em>';
+    tip.style.left = Math.min(86, Math.max(14, cx/W*100)) + '%';
+    tip.style.top = Math.max(2, top/H*100 - 4) + '%';
+    tip.classList.add('show');
+  }
+  host.querySelectorAll('.bar').forEach(r=>{
+    r.addEventListener('click', ()=>{
+      const i = +r.dataset.i;
+      showTip(i);
+      clearTimeout(host._t);
+      host._t = setTimeout(()=>tip.classList.remove('show'), 2600);
+    });
+  });
+  if(o.tipOn) showTip(mi), host._t = setTimeout(()=>tip.classList.remove('show'), 3200);
+}
+
+/* ================= 收听时长 ================= */
+function renderListen(days){
+  const data = series(days);
+  const total = data.reduce((a,b)=>a+b.v, 0);
+  document.getElementById('range').textContent =
+    days===7 ? '2026-12-17 至 2026-12-23' : '2026-11-24 至 2026-12-23';
+  barChart(document.getElementById('chartListen'), data, {maxY:50, h:300, tipOn:true});
+  document.getElementById('footListen').innerHTML =
+    '近'+days+'天收听'+hm(total)+'，近一年时长为 12.6 小时<br>'+
+    '<span class="vip">开通梦享VIP可长期保留你的所有约时数据 ›</span>';
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', +c.dataset.days===days));
+}
+
+/* ================= 日历 ================= */
+let viewY = 2026, viewM = 12;
+function renderCal(){
+  const el = document.getElementById('cal');
+  document.getElementById('monthLabel').textContent = viewY+'年'+viewM+'月';
+  const first = new Date(viewY, viewM-1, 1).getDay();
+  const days = new Date(viewY, viewM, 0).getDate();
+  const prevDays = new Date(viewY, viewM-1, 0).getDate();
+  let html = '';
+  for(let i=first-1;i>=0;i--) html += '<i class="prev">'+(prevDays-i)+'</i>';
+  for(let d=1; d<=days; d++){
+    const key = viewY+'-'+viewM+'-'+d;
+    const isToday = viewY===TODAY.y && viewM===TODAY.m && d===TODAY.d;
+    const future = viewY>TODAY.y || (viewY===TODAY.y && (viewM>TODAY.m || (viewM===TODAY.m && d>TODAY.d)));
+    let cls = CHECKS.has(key) ? 'done' : (future ? 'future' : '');
+    if(isToday) cls = 'today';
+    html += '<i class="'+cls+'" data-d="'+d+'">'+d+'</i>';
+  }
+  el.innerHTML = html;
+  el.querySelectorAll('i.done').forEach(c=>{
+    c.addEventListener('click', ()=>{
+      const d = +c.dataset.d;
+      const v = DEC[d-1] != null ? DEC[d-1] : 24;
+      toast(viewM+'月'+d+'日 · 收听 '+v+' 分钟 · 已打卡 ✓');
+    });
+  });
+}
+
+/* ================= 热力图 ================= */
+function renderHeat(){
+  const colors = ['#1b1b21','#2a3175','#3f4bcc','#6a79ff'];
+  const rnd = i => { const x = Math.sin(i*12.9898)*43758.5453; return x - Math.floor(x); };
+  const total = 18*7;               // 9月 - 12月
+  const after = 12;                 // 12/24 之后的天数留空
+  let html = '';
+  for(let i=0;i<total;i++){
+    let lv = 0;
+    if(i < total-after){
+      const r = rnd(i);
+      lv = r<0.1 ? 1 : r<0.42 ? 2 : 3;
+    }
+    html += '<i style="background:'+colors[lv]+'"></i>';
+  }
+  document.getElementById('heat').innerHTML = html;
+}
+
+/* ================= toast ================= */
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 1900);
+}
+
+/* ================= 页面切换 ================= */
+const screens = {profile:document.getElementById('screen-profile'), stats:document.getElementById('screen-stats')};
+const tabbar = document.getElementById('tabbar');
+function openStats(){
+  screens.profile.classList.remove('active');
+  screens.stats.classList.add('active');
+  screens.stats.scrollTop = 0;
+  tabbar.classList.add('hide');
+  if(!(history.state && history.state.s)) history.pushState({s:1}, '');   // 支持安卓返回键
+}
+function closeStats(){
+  screens.stats.classList.remove('active');
+  screens.profile.classList.add('active');
+  tabbar.classList.remove('hide');
+}
+
+hydrate();
+document.getElementById('c1').textContent = TOTAL_DAYS;
+document.getElementById('c2').textContent = TOTAL_DAYS;
+renderListen(30);
+renderCal();
+renderHeat();
+barChart(document.getElementById('chartDub'),
+  DUB.map((v,i)=>({v, m:12, d:1+i, label:'12/'+(1+i), full:'12月'+(1+i)+'日'})),
+  {maxY:5, grid:1, h:220, unit:'个', label:'作品数', tipOn:true}
+);
+
+document.getElementById('goStats').addEventListener('click', openStats);
+document.getElementById('backBtn').addEventListener('click', ()=>{
+  if(history.state && history.state.s) history.back(); else closeStats();
+});
+window.addEventListener('popstate', closeStats);
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click', ()=>renderListen(+c.dataset.days)));
+document.querySelectorAll('[data-tap]').forEach(el=>{
+  el.addEventListener('click', ()=>toast(el.dataset.tap + '：演示页暂未开放'));
+});
+document.getElementById('prevM').addEventListener('click', ()=>{
+  let m = viewM-1, y = viewY;
+  if(m<1){ m=12; y--; }
+  if(y<START.y || (y===START.y && m<START.m)) return toast('自 2026年9月 起每天全勤');
+  viewM = m; viewY = y; renderCal();
+});
+document.getElementById('nextM').addEventListener('click', ()=>{
+  const nm = viewM+1>12 ? 1 : viewM+1, ny = viewM+1>12 ? viewY+1 : viewY;
+  if(ny>TODAY.y || (ny===TODAY.y && nm>TODAY.m)) return toast('已是最新月份');
+  viewM = nm; viewY = ny; renderCal();
+});
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click', ()=>{ if(!t.classList.contains('on')) toast('演示版仅包含「账号 / 听力统计」两页'); });
+});
+if(window.Capacitor) document.body.classList.add('native');
+</script>
+</body>
+</html>

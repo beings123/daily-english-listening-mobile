@@ -1,0 +1,31 @@
+{
+  "appId": "com.dailyenglish.listening",
+  "appName": "每日英语听力",
+  "webDir": "www",
+  "backgroundColor": "#08080b",
+  "android": {
+    "backgroundColor": "#08080b",
+    "allowMixedContent": false
+  },
+  "ios": {
+    "backgroundColor": "#08080b",
+    "contentInset": "never",
+    "scrollEnabled": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#7b7a86",
+      "androidScaleType": "CENTER_CROP",
+      "splashFullScreen": true,
+      "splashImmersive": true,
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#08080b",
+      "overlaysWebView": false
+    }
+  }
+}
